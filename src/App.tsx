@@ -95,7 +95,7 @@ export default function App() {
                       name='note-editor'
                       value={editedContent}
                       onChange={e => setEditedContent(e.target.value)}
-                      className="w-full h-72 text-base p-6 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 resize-none bg-card text-card-foreground shadow-none"
+                      className="w-full h-72 text-xl p-6 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 resize-none bg-card text-card-foreground shadow-none"
                       placeholder="Your note..."
                     />
                   </CardContent>
