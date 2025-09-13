@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { NoteCreator } from '@/components/NoteCreator';
 import { NoteCard } from '@/components/NoteCard';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
 import { Dialog, DialogContent, DialogTitle, DialogOverlay, DialogClose } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent } from '@/components/ui/card';
@@ -64,6 +66,7 @@ export default function App() {
 
   return (
     <div className="flex flex-col min-h-screen">
+      <Header />
       <main ref={containerRef} className="flex-grow container mx-auto p-4 md:p-8">
         <div className="max-w-xl mx-auto mb-8 md:mb-12">
           <NoteCreator onAddNote={addNote} />
@@ -77,6 +80,7 @@ export default function App() {
           </div>
         )}
       </main>
+      <Footer />
 
       <AnimatePresence>
         {activeNote && (
