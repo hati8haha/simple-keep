@@ -27,7 +27,7 @@ export function NoteCreator({ onAddNote }: NoteCreatorProps) {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Take a note..."
-            className="w-full min-h-[60px] border-none focus-visible:ring-0 resize-none p-2 text-base bg-transparent"
+            className="w-full min-h-[60px] border-none focus-visible:ring-0 resize-none p-2 text-base bg-transparent shadow-none"
           />
           <div className="flex justify-end">
             <Button type="submit" disabled={!content.trim()}>Add Note</Button>
