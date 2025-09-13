@@ -16,7 +16,7 @@ export function NoteCard({ note, onClick, isSelected }: NoteCardProps) {
         className={`cursor-pointer hover:shadow-xl transition-shadow duration-300 ease-in-out flex flex-col group ${isSelected ? 'opacity-0' : 'opacity-100'}`}
       >
         <CardContent className="p-4 overflow-hidden flex-grow">
-          <p className="text-sm text-card-foreground whitespace-pre-wrap break-words line-clamp-12">
+          <p className="text-lg text-card-foreground whitespace-pre-wrap break-words line-clamp-12">
             {note.content}
           </p>
         </CardContent>
