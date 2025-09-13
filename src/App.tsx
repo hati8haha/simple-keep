@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { NoteCreator } from '@/components/NoteCreator';
 import { NoteCard } from '@/components/NoteCard';
 import { Header } from '@/components/Header';
@@ -9,48 +9,25 @@ import { Card, CardContent } from '@/components/ui/card';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
 import type { Note } from './type';
+import { useNotes } from './hooks';
 
 export default function App() {
-  const [notes, setNotes] = useState<Note[]>([]);
+  const { notes, addNote, updateNote, deleteNote, isLoaded } = useNotes();
   const [activeNote, setActiveNote] = useState<Note | null>(null);
   const [editedContent, setEditedContent] = useState('');
-  const [isMounted, setIsMounted] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setIsMounted(true);
-    const savedNotes = localStorage.getItem('notes');
-    if (savedNotes) {
-      setNotes(JSON.parse(savedNotes));
-    } else {
-      setNotes([
-        { id: '1', content: 'Welcome to Simple Keeps! 👋\n\nThis is a simple note-taking app.' }
-      ]);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (isMounted) {
-      localStorage.setItem('notes', JSON.stringify(notes));
-    }
-  }, [notes, isMounted]);
-
-  const addNote = (content: string) => {
-    if (!content.trim()) return;
-    const newNote: Note = {
-      id: new Date().toISOString(),
-      content,
-    };
-    setNotes([newNote, ...notes]);
-  };
-
-  const updateNote = (id: string, newContent: string) => {
-    setNotes(notes.map(note => (note.id === id ? { ...note, content: newContent } : note)));
-  };
 
   const openNoteEditor = (note: Note) => {
     setActiveNote(note);
     setEditedContent(note.content);
+  };
+
+  const handleNoteDelete = (id: string) => {
+    deleteNote(id);
+    // Close the editor if the deleted note is currently active
+    if (activeNote?.id === id) {
+      setActiveNote(null);
+    }
   };
 
   const handleDialogClose = (isOpen: boolean) => {
@@ -72,10 +49,16 @@ export default function App() {
           <NoteCreator onAddNote={addNote} />
         </div>
 
-        {isMounted && (
+        {isLoaded && (
           <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 space-y-4">
             {notes.map(note => (
-              <NoteCard key={note.id} note={note} onClick={() => openNoteEditor(note)} isSelected={activeNote?.id === note.id} />
+              <NoteCard 
+                key={note.id} 
+                note={note} 
+                onClick={() => openNoteEditor(note)} 
+                onDelete={handleNoteDelete}
+                isSelected={activeNote?.id === note.id} 
+              />
             ))}
           </div>
         )}
