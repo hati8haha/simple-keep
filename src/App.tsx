@@ -4,17 +4,17 @@ import { NoteCard } from '@/components/NoteCard';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Dialog, DialogContent, DialogTitle, DialogOverlay, DialogClose } from '@/components/ui/dialog';
-import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent } from '@/components/ui/card';
 import { AnimatePresence, motion } from 'motion/react';
 import { X } from 'lucide-react';
-import type { Note } from './type';
+import { RichContentEditor } from '@/components/RichEditor/RichContentEditor';
+import type { Note, ContentItem } from './type';
 import { useNotes } from './hooks';
 
 export default function App() {
   const { notes, addNote, updateNote, deleteNote, isLoaded } = useNotes();
   const [activeNote, setActiveNote] = useState<Note | null>(null);
-  const [editedContent, setEditedContent] = useState('');
+  const [editedContent, setEditedContent] = useState<ContentItem[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const openNoteEditor = (note: Note) => {
@@ -33,7 +33,8 @@ export default function App() {
   const handleDialogClose = (isOpen: boolean) => {
     if (!isOpen) {
       if (activeNote) {
-        if (editedContent !== activeNote.content) {
+        // Check if content has changed by comparing stringified versions
+        if (JSON.stringify(editedContent) !== JSON.stringify(activeNote.content)) {
           updateNote(activeNote.id, editedContent);
         }
       }
@@ -74,12 +75,10 @@ export default function App() {
                 <Card className="shadow-2xl border-2 border-primary/10 w-full">
                   <DialogTitle className="sr-only">Edit Note</DialogTitle>
                   <CardContent className="p-0">
-                    <Textarea
-                      name='note-editor'
-                      value={editedContent}
-                      onChange={e => setEditedContent(e.target.value)}
+                    <RichContentEditor
+                      initialContent={editedContent}
+                      onChange={setEditedContent}
                       className="w-full h-72 text-base p-6 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 resize-none bg-card text-card-foreground shadow-none"
-                      placeholder="Your note..."
                     />
                   </CardContent>
                 </Card>
