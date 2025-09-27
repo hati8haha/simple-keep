@@ -11,13 +11,13 @@ interface RichContentEditorProps {
   className?: string;
 }
 
-export function RichContentEditor({ 
-  initialContent, 
-  onChange, 
-  className = '' 
+export function RichContentEditor({
+  initialContent,
+  onChange,
+  className = ''
 }: RichContentEditorProps) {
   const [activeContentIndex, setActiveContentIndex] = useState<number | null>(null);
-  
+
   const {
     content,
     focusState,
@@ -32,9 +32,9 @@ export function RichContentEditor({
     handleCheckboxListKeyDown,
 
     setFocusState,
-  } = useEditContent({ 
-    initialContent, 
-    onChange 
+  } = useEditContent({
+    initialContent,
+    onChange
   });
 
   const inputRefs = useRef<Record<string, HTMLElement>>({});
@@ -42,15 +42,15 @@ export function RichContentEditor({
   // Handle focus management
   useEffect(() => {
     if (focusState) {
-      const key = focusState.itemIndex !== undefined 
+      const key = focusState.itemIndex !== undefined
         ? `${focusState.contentIndex}-${focusState.itemIndex}`
         : `${focusState.contentIndex}`;
-      
+
       const element = inputRefs.current[key];
       if (element && element !== document.activeElement) {
         element.focus();
       }
-      
+
       // Update active content index for content type selector
       setActiveContentIndex(focusState.contentIndex);
     }
@@ -131,7 +131,7 @@ export function RichContentEditor({
       <ul key={contentIndex} className="relative group list-disc list-inside">
         {item.items.map((listItem, itemIndex) => {
           const key = `${contentIndex}-${itemIndex}`;
-          
+
           return (
             <li key={itemIndex} className="flex items-start gap-2 mb-1">
               <span className="text-gray-600">•</span>
@@ -172,7 +172,7 @@ export function RichContentEditor({
       <ul key={contentIndex} className="relative group">
         {item.items.map((checkboxItem, itemIndex) => {
           const key = `${contentIndex}-${itemIndex}`;
-          
+
           return (
             <li key={itemIndex} className="flex items-center gap-2 mb-1">
               <Checkbox
@@ -199,9 +199,8 @@ export function RichContentEditor({
                   setFocusState({ contentIndex, itemIndex });
                   setActiveContentIndex(contentIndex);
                 }}
-                className={`flex-1 border-none outline-none bg-transparent text-base ${
-                  checkboxItem.checked ? 'line-through text-muted-foreground' : ''
-                }`}
+                className={`flex-1 border-none outline-none bg-transparent text-base ${checkboxItem.checked ? 'line-through text-muted-foreground' : ''
+                  }`}
                 suppressContentEditableWarning={true}
               />
             </li>
@@ -226,19 +225,17 @@ export function RichContentEditor({
 
   return (
     <div className={`rich-content-editor ${className}`}>
-      {/* Content Items */}
-      <div className="space-y-4">
-        {content.map((item, index) => renderContentItem(item, index))}
-      </div>
-      
       {/* Content Type Selector - only show when there's an active item */}
       {activeContentIndex !== null && (
         <ContentTypeSelector
           value={content[activeContentIndex]?.type || 'paragraph'}
           onChange={handleOnChangeContentType}
-          className="mt-4"
         />
       )}
+      {/* Content Items */}
+      <div className="space-y-4">
+        {content.map((item, index) => renderContentItem(item, index))}
+      </div>
     </div>
   );
 }

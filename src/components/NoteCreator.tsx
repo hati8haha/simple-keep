@@ -30,7 +30,7 @@ export function NoteCreator({ onAddNote }: NoteCreatorProps) {
   };
 
   return (
-    <Card className="shadow-lg">
+    <Card className="shadow-lg py-3">
       <CardContent className="p-2 sm:p-4">
         <form onSubmit={handleSubmit} className="space-y-4">
           <RichContentEditor
