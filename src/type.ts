@@ -1,5 +1,30 @@
+interface ContentBase {
+  type: string;
+}
 
-export type Note = {
+interface ParagraphContent extends ContentBase {
+  type: 'paragraph';
+  text: string;
+}
+
+interface UnorderedListContent extends ContentBase {
+  type: 'unordered-list';
+  items: string[];
+}
+
+interface CheckboxListContent extends ContentBase {
+  type: 'checkbox-list';
+  items: CheckboxItem[];
+}
+
+interface CheckboxItem {
+  text: string;
+  checked: boolean;
+}
+
+type ContentItem = ParagraphContent | UnorderedListContent | CheckboxListContent;
+
+export interface Note {
   id: string;
-  content: string;
-};
+  content: ContentItem[];
+}
