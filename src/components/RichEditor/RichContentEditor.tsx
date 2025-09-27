@@ -269,14 +269,13 @@ export function RichContentEditor({
   return (
     <div className={`rich-content-editor ${className}`}>
       {/* Content Type Selector - only show when there's an active item */}
-      {activeContentIndex !== null && (
         <ContentTypeSelector
-          value={content[activeContentIndex]?.type || 'paragraph'}
+          value={activeContentIndex ? content[activeContentIndex]?.type : 'paragraph'}
           onChange={handleOnChangeContentType}
+          disabled={activeContentIndex === null}
         />
-      )}
       {/* Content Items */}
-      <div className="space-y-4">
+      <div className="space-y-4 mt-2">
         {content.map((item, index) => renderContentItem(item, index))}
       </div>
     </div>
