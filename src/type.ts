@@ -19,7 +19,7 @@ interface CheckboxListContent extends ContentBase {
   items: CheckboxItem[];
 }
 
-interface CheckboxItem {
+export interface CheckboxItem {
   text: string;
   checked: boolean;
 }
