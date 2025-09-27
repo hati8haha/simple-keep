@@ -74,11 +74,11 @@ export default function App() {
               <motion.div layoutId={`note-card-${activeNote.id}`} className="w-full sm:max-w-xl relative">
                 <Card className="shadow-2xl border-2 border-primary/10 w-full">
                   <DialogTitle className="sr-only">Edit Note</DialogTitle>
-                  <CardContent className="p-0">
+                  <CardContent className="overflow-y-scroll ">
                     <RichContentEditor
                       initialContent={editedContent}
                       onChange={setEditedContent}
-                      className="w-full h-72 text-base p-6 border-0 focus-visible:ring-0 focus-visible:ring-offset-0 resize-none bg-card text-card-foreground shadow-none"
+                      className="w-full h-72 text-base border-0 focus-visible:ring-0 focus-visible:ring-offset-0 resize-none bg-card text-card-foreground shadow-none"
                     />
                   </CardContent>
                 </Card>
