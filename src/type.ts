@@ -1,5 +1,7 @@
+export type ContentType = "paragraph" | "unordered-list" | "checkbox-list";
+
 interface ContentBase {
-  type: string;
+  type: ContentType;
 }
 
 interface ParagraphContent extends ContentBase {
