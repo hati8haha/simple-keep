@@ -116,12 +116,71 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
         updateContentItem(index, newItem);
     }, [content, updateContentItem]);
 
+    // Helper function to move focus to previous/next content item
+    const moveFocusBetweenContent = useCallback((direction: 'up' | 'down', currentIndex: number) => {
+        const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+        
+        if (targetIndex < 0 || targetIndex >= content.length) return false;
+
+        const targetItem = content[targetIndex];
+        let newFocusState: FocusState;
+
+        if (targetItem.type === 'paragraph') {
+            newFocusState = { 
+                contentIndex: targetIndex, 
+                cursorPosition: direction === 'up' ? undefined : 0 // End for up, start for down
+            };
+        } else if (targetItem.type === 'unordered-list' || targetItem.type === 'checkbox-list') {
+            const targetItemIndex = direction === 'up' 
+                ? targetItem.items.length - 1  // Last item when going up
+                : 0;  // First item when going down
+            newFocusState = { 
+                contentIndex: targetIndex, 
+                itemIndex: targetItemIndex,
+                cursorPosition: direction === 'up' ? undefined : 0 // End for up, start for down
+            };
+        } else {
+            return false;
+        }
+
+        setFocusState(newFocusState);
+        return true;
+    }, [content]);
+
+    // Helper function to move focus within list items
+    const moveFocusWithinList = useCallback((direction: 'up' | 'down', contentIndex: number, currentItemIndex: number) => {
+        const currentItem = content[contentIndex];
+        if (currentItem.type !== 'unordered-list' && currentItem.type !== 'checkbox-list') return false;
+
+        const targetItemIndex = direction === 'up' ? currentItemIndex - 1 : currentItemIndex + 1;
+        
+        if (targetItemIndex < 0 || targetItemIndex >= currentItem.items.length) {
+            // Move to adjacent content item
+            return moveFocusBetweenContent(direction, contentIndex);
+        }
+
+        const newFocusState: FocusState = {
+            contentIndex,
+            itemIndex: targetItemIndex,
+            cursorPosition: direction === 'up' ? undefined : 0 // End for up, start for down
+        };
+
+        setFocusState(newFocusState);
+        return true;
+    }, [content, moveFocusBetweenContent]);
+
     // Keyboard handlers
     const handleParagraphKeyDown = useCallback((e: React.KeyboardEvent, index: number) => {
         const currentItem = content[index];
         if (currentItem.type !== 'paragraph') return;
 
-        if (e.key === 'Enter' && !e.shiftKey) {
+        if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            moveFocusBetweenContent('up', index);
+        } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            moveFocusBetweenContent('down', index);
+        } else if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
             const target = e.currentTarget as HTMLDivElement;
             const selection = window.getSelection();
@@ -147,13 +206,19 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
             e.preventDefault();
             removeContentItem(index);
         }
-    }, [content, updateContentItem, addContentItem, removeContentItem]);
+    }, [content, updateContentItem, addContentItem, removeContentItem, moveFocusBetweenContent]);
 
     const handleUnorderedListKeyDown = useCallback((e: React.KeyboardEvent, contentIndex: number, itemIndex: number) => {
         const currentItem = content[contentIndex];
         if (currentItem.type !== 'unordered-list') return;
 
-        if (e.key === 'Enter' && !e.shiftKey) {
+        if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            moveFocusWithinList('up', contentIndex, itemIndex);
+        } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            moveFocusWithinList('down', contentIndex, itemIndex);
+        } else if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
             const selection = window.getSelection();
             const currentText = currentItem.items[itemIndex];
@@ -218,13 +283,19 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
                 });
             }
         }
-    }, [content, updateContentItem, addContentItem, removeContentItem]);
+    }, [content, updateContentItem, addContentItem, removeContentItem, moveFocusWithinList]);
 
     const handleCheckboxListKeyDown = useCallback((e: React.KeyboardEvent, contentIndex: number, itemIndex: number) => {
         const currentItem = content[contentIndex];
         if (currentItem.type !== 'checkbox-list') return;
 
-        if (e.key === 'Enter' && !e.shiftKey) {
+        if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            moveFocusWithinList('up', contentIndex, itemIndex);
+        } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            moveFocusWithinList('down', contentIndex, itemIndex);
+        } else if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
             const selection = window.getSelection();
             const currentText = currentItem.items[itemIndex].text;
@@ -289,7 +360,7 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
                 });
             }
         }
-    }, [content, updateContentItem, addContentItem, removeContentItem]);
+    }, [content, updateContentItem, addContentItem, removeContentItem, moveFocusWithinList]);
 
     // Edit handlers
     const handleEditParagraph = useCallback((index: number, text: string) => {

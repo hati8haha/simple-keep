@@ -49,6 +49,49 @@ export function RichContentEditor({
       const element = inputRefs.current[key];
       if (element && element !== document.activeElement) {
         element.focus();
+
+        // Set cursor position if specified
+        if (focusState.cursorPosition !== undefined) {
+          requestAnimationFrame(() => {
+            const selection = window.getSelection();
+            if (selection) {
+              const range = document.createRange();
+              const textNode = element.firstChild;
+              
+              if (textNode && textNode.nodeType === Node.TEXT_NODE) {
+                const maxPos = textNode.textContent?.length || 0;
+                const pos = Math.min(focusState.cursorPosition!, maxPos);
+                range.setStart(textNode, pos);
+                range.setEnd(textNode, pos);
+              } else if (element.childNodes.length === 0) {
+                range.setStart(element, 0);
+                range.setEnd(element, 0);
+              } else {
+                range.selectNodeContents(element);
+                if (focusState.cursorPosition === 0) {
+                  range.collapse(true); // Start
+                } else {
+                  range.collapse(false); // End
+                }
+              }
+              
+              selection.removeAllRanges();
+              selection.addRange(range);
+            }
+          });
+        } else {
+          // Default behavior: place cursor at end
+          requestAnimationFrame(() => {
+            const selection = window.getSelection();
+            if (selection) {
+              const range = document.createRange();
+              range.selectNodeContents(element);
+              range.collapse(false); // End
+              selection.removeAllRanges();
+              selection.addRange(range);
+            }
+          });
+        }
       }
 
       // Update active content index for content type selector
