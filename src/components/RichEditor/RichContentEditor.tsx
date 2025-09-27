@@ -140,7 +140,7 @@ export function RichContentEditor({
     const key = `${index}`;
 
     return (
-      <div
+      <p
         key={index}
         ref={(el) => {
           if (el) {
