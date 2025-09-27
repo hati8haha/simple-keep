@@ -1,4 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card';
+import { RichContentRenderer } from '@/components/RichEditor/RichContentRenderer';
 import { motion } from 'motion/react';
 import { Trash2 } from 'lucide-react';
 import type { Note } from '../type';
@@ -24,9 +25,12 @@ export function NoteCard({ note, onClick, onDelete, isSelected }: NoteCardProps)
       >
         <div className="relative">
           <CardContent className="p-4 overflow-hidden flex-grow">
-            <p className="text-base text-card-foreground whitespace-pre-wrap break-words line-clamp-12">
-              {note.content}
-            </p>
+            <div className="text-card-foreground">
+              <RichContentRenderer 
+                content={note.content} 
+                className="line-clamp-6" 
+              />
+            </div>
           </CardContent>
           <button
             onClick={handleDelete}
