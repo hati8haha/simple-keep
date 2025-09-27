@@ -23,9 +23,6 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
             isInternalUpdate.current = false;
             return;
         }
-        
-
-        
         onChange?.(content);
     }, [content, onChange]);
 
@@ -48,7 +45,7 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
             ];
             return newContent;
         });
-        
+
         // Set focus to the new item
         const actualIndex = insertIndex ?? content.length;
         setFocusState({ contentIndex: actualIndex });
@@ -63,7 +60,7 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
         // Adjust focus
         setFocusState(prev => {
             if (!prev || prev.contentIndex !== index) return prev;
-            
+
             if (index === 0) {
                 return { contentIndex: 0 };
             } else {
@@ -81,11 +78,11 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
         switch (newType) {
             case 'paragraph': {
                 if (currentItem.type === 'paragraph') return;
-                const textContent = currentItem.type === 'unordered-list' 
+                const textContent = currentItem.type === 'unordered-list'
                     ? currentItem.items.join('\n')
                     : currentItem.type === 'checkbox-list'
-                    ? currentItem.items.map(item => item.text).join('\n')
-                    : '';
+                        ? currentItem.items.map(item => item.text).join('\n')
+                        : '';
                 newItem = { type: 'paragraph', text: textContent };
                 break;
             }
@@ -95,8 +92,8 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
                 const listItems = currentItem.type === 'paragraph'
                     ? currentItem.text.split('\n').filter(line => line.trim())
                     : currentItem.type === 'checkbox-list'
-                    ? currentItem.items.map(item => item.text)
-                    : [''];
+                        ? currentItem.items.map(item => item.text)
+                        : [''];
                 newItem = { type: 'unordered-list', items: listItems.length ? listItems : [''] };
                 break;
             }
@@ -106,8 +103,8 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
                 const checkboxItems: CheckboxItem[] = currentItem.type === 'paragraph'
                     ? currentItem.text.split('\n').filter(line => line.trim()).map(text => ({ text, checked: false }))
                     : currentItem.type === 'unordered-list'
-                    ? currentItem.items.map(text => ({ text, checked: false }))
-                    : [{ text: '', checked: false }];
+                        ? currentItem.items.map(text => ({ text, checked: false }))
+                        : [{ text: '', checked: false }];
                 newItem = { type: 'checkbox-list', items: checkboxItems.length ? checkboxItems : [{ text: '', checked: false }] };
                 break;
             }
@@ -126,20 +123,26 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
 
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
-            const target = e.currentTarget as HTMLTextAreaElement;
-            const cursorPos = target.selectionStart;
-            const text = currentItem.text;
-            
+            const target = e.currentTarget as HTMLDivElement;
+            const selection = window.getSelection();
+            if (!selection || selection.rangeCount === 0) return;
+
+            const range = selection.getRangeAt(0);
+            const cursorPos = range.startOffset;
+
+            // Get the actual text content from the element
+            const text = target.textContent || '';
+
             // Split text at cursor position
             const beforeCursor = text.slice(0, cursorPos);
             const afterCursor = text.slice(cursorPos);
-            
+
             // Update current item with text before cursor
             updateContentItem(index, { ...currentItem, text: beforeCursor });
-            
+
             // Add new paragraph with text after cursor
             addContentItem({ type: 'paragraph', text: afterCursor }, index + 1);
-            
+
         } else if (e.key === 'Backspace' && currentItem.text === '' && content.length > 1) {
             e.preventDefault();
             removeContentItem(index);
@@ -152,8 +155,9 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
 
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
+            const selection = window.getSelection();
             const currentText = currentItem.items[itemIndex];
-            
+
             if (currentText === '' && itemIndex === currentItem.items.length - 1) {
                 // Create new paragraph if last item is empty
                 if (currentItem.items.length === 1) {
@@ -166,16 +170,37 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
                     addContentItem({ type: 'paragraph', text: '' }, contentIndex + 1);
                 }
             } else {
-                // Add new list item
-                const newItems = [
-                    ...currentItem.items.slice(0, itemIndex + 1),
-                    '',
-                    ...currentItem.items.slice(itemIndex + 1)
-                ];
-                updateContentItem(contentIndex, { ...currentItem, items: newItems });
-                setFocusState({ contentIndex, itemIndex: itemIndex + 1 });
+                // Handle text splitting if cursor is in the middle of text
+                if (selection && selection.rangeCount > 0) {
+                    const range = selection.getRangeAt(0);
+                    const cursorPos = range.startOffset;
+                    const beforeCursor = currentText.slice(0, cursorPos);
+                    const afterCursor = currentText.slice(cursorPos);
+
+                    // Update current item with text before cursor
+                    const updatedItems = [...currentItem.items];
+                    updatedItems[itemIndex] = beforeCursor;
+
+                    // Insert new item with text after cursor
+                    const newItems = [
+                        ...updatedItems.slice(0, itemIndex + 1),
+                        afterCursor,
+                        ...updatedItems.slice(itemIndex + 1)
+                    ];
+                    updateContentItem(contentIndex, { ...currentItem, items: newItems });
+                    setFocusState({ contentIndex, itemIndex: itemIndex + 1 });
+                } else {
+                    // Add new list item at the end
+                    const newItems = [
+                        ...currentItem.items.slice(0, itemIndex + 1),
+                        '',
+                        ...currentItem.items.slice(itemIndex + 1)
+                    ];
+                    updateContentItem(contentIndex, { ...currentItem, items: newItems });
+                    setFocusState({ contentIndex, itemIndex: itemIndex + 1 });
+                }
             }
-            
+
         } else if (e.key === 'Backspace' && currentItem.items[itemIndex] === '') {
             e.preventDefault();
             if (currentItem.items.length === 1) {
@@ -187,9 +212,9 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
                 // Remove current item
                 const newItems = currentItem.items.filter((_, i) => i !== itemIndex);
                 updateContentItem(contentIndex, { ...currentItem, items: newItems });
-                setFocusState({ 
-                    contentIndex, 
-                    itemIndex: Math.max(0, itemIndex - 1) 
+                setFocusState({
+                    contentIndex,
+                    itemIndex: Math.max(0, itemIndex - 1)
                 });
             }
         }
@@ -201,8 +226,9 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
 
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
+            const selection = window.getSelection();
             const currentText = currentItem.items[itemIndex].text;
-            
+
             if (currentText === '' && itemIndex === currentItem.items.length - 1) {
                 // Create new paragraph if last item is empty
                 if (currentItem.items.length === 1) {
@@ -215,16 +241,37 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
                     addContentItem({ type: 'paragraph', text: '' }, contentIndex + 1);
                 }
             } else {
-                // Add new checkbox item
-                const newItems = [
-                    ...currentItem.items.slice(0, itemIndex + 1),
-                    { text: '', checked: false },
-                    ...currentItem.items.slice(itemIndex + 1)
-                ];
-                updateContentItem(contentIndex, { ...currentItem, items: newItems });
-                setFocusState({ contentIndex, itemIndex: itemIndex + 1 });
+                // Handle text splitting if cursor is in the middle of text
+                if (selection && selection.rangeCount > 0) {
+                    const range = selection.getRangeAt(0);
+                    const cursorPos = range.startOffset;
+                    const beforeCursor = currentText.slice(0, cursorPos);
+                    const afterCursor = currentText.slice(cursorPos);
+
+                    // Update current item with text before cursor
+                    const updatedItems = [...currentItem.items];
+                    updatedItems[itemIndex] = { ...updatedItems[itemIndex], text: beforeCursor };
+
+                    // Insert new item with text after cursor
+                    const newItems = [
+                        ...updatedItems.slice(0, itemIndex + 1),
+                        { text: afterCursor, checked: false },
+                        ...updatedItems.slice(itemIndex + 1)
+                    ];
+                    updateContentItem(contentIndex, { ...currentItem, items: newItems });
+                    setFocusState({ contentIndex, itemIndex: itemIndex + 1 });
+                } else {
+                    // Add new checkbox item at the end
+                    const newItems = [
+                        ...currentItem.items.slice(0, itemIndex + 1),
+                        { text: '', checked: false },
+                        ...currentItem.items.slice(itemIndex + 1)
+                    ];
+                    updateContentItem(contentIndex, { ...currentItem, items: newItems });
+                    setFocusState({ contentIndex, itemIndex: itemIndex + 1 });
+                }
             }
-            
+
         } else if (e.key === 'Backspace' && currentItem.items[itemIndex].text === '') {
             e.preventDefault();
             if (currentItem.items.length === 1) {
@@ -236,9 +283,9 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
                 // Remove current item
                 const newItems = currentItem.items.filter((_, i) => i !== itemIndex);
                 updateContentItem(contentIndex, { ...currentItem, items: newItems });
-                setFocusState({ 
-                    contentIndex, 
-                    itemIndex: Math.max(0, itemIndex - 1) 
+                setFocusState({
+                    contentIndex,
+                    itemIndex: Math.max(0, itemIndex - 1)
                 });
             }
         }
@@ -274,9 +321,9 @@ export const useEditContent = ({ initialContent, onChange }: UseEditContentProps
         const currentItem = content[contentIndex];
         if (currentItem.type === 'checkbox-list') {
             const newItems = [...currentItem.items];
-            newItems[itemIndex] = { 
-                ...newItems[itemIndex], 
-                checked: !newItems[itemIndex].checked 
+            newItems[itemIndex] = {
+                ...newItems[itemIndex],
+                checked: !newItems[itemIndex].checked
             };
             updateContentItem(contentIndex, { ...currentItem, items: newItems });
         }
