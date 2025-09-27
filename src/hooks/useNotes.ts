@@ -1,5 +1,5 @@
 import { useReducer, useEffect, useCallback } from 'react';
-import type { Note } from '../type';
+import type { ContentItem, Note } from '../type';
 
 const NotesActions = {
   LOAD_NOTES: 'LOAD_NOTES',
@@ -10,8 +10,8 @@ const NotesActions = {
 
 type NotesAction =
   | { type: typeof NotesActions.LOAD_NOTES; payload: Note[] }
-  | { type: typeof NotesActions.ADD_NOTE; payload: { content: string } }
-  | { type: typeof NotesActions.UPDATE_NOTE; payload: { id: string; content: string } }
+  | { type: typeof NotesActions.ADD_NOTE; payload: { content: ContentItem[] } }
+  | { type: typeof NotesActions.UPDATE_NOTE; payload: { id: string; content: ContentItem[] } }
   | { type: typeof NotesActions.DELETE_NOTE; payload: { id: string } };
 
 interface NotesState {
@@ -34,12 +34,12 @@ function notesReducer(state: NotesState, action: NotesAction): NotesState {
       };
 
     case NotesActions.ADD_NOTE: {
-      if (!action.payload.content.trim()) {
+      if (action.payload.content.length === 0) {
         return state;
       }
       const newNote: Note = {
         id: new Date().toISOString(),
-        content: action.payload.content.trim(),
+        content: action.payload.content,
       };
       return {
         ...state,
@@ -72,7 +72,7 @@ const STORAGE_KEY = 'simple-keep-notes';
 const DEFAULT_NOTES: Note[] = [
   {
     id: '1',
-    content: 'Welcome to Simple Keeps! 👋\n\nThis is a simple note-taking app.',
+    content: [{ type: 'paragraph', text: 'Welcome to Simple Keeps! 👋\n\nThis is a simple note-taking app.' }]
   },
 ];
 
@@ -107,11 +107,11 @@ export function useNotes() {
   }, [state.notes, state.isLoaded]);
 
   // Action creators
-  const addNote = useCallback((content: string) => {
+  const addNote = useCallback((content: ContentItem[]) => {
     dispatch({ type: NotesActions.ADD_NOTE, payload: { content } });
   }, []);
 
-  const updateNote = useCallback((id: string, content: string) => {
+  const updateNote = useCallback((id: string, content: ContentItem[]) => {
     dispatch({ type: NotesActions.UPDATE_NOTE, payload: { id, content } });
   }, []);
 
@@ -123,7 +123,7 @@ export function useNotes() {
     // State
     notes: state.notes,
     isLoaded: state.isLoaded,
-    
+
     // Actions
     addNote,
     updateNote,

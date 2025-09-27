@@ -24,7 +24,7 @@ interface CheckboxItem {
   checked: boolean;
 }
 
-type ContentItem = ParagraphContent | UnorderedListContent | CheckboxListContent;
+export type ContentItem = ParagraphContent | UnorderedListContent | CheckboxListContent;
 
 export interface Note {
   id: string;
