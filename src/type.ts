@@ -1,4 +1,6 @@
-export type ContentType = "paragraph" | "unordered-list" | "checkbox-list";
+import type { Descendant } from 'slate';
+
+export type ContentType = 'paragraph' | 'unordered-list' | 'checkbox-list';
 
 interface ContentBase {
   type: ContentType;
@@ -24,9 +26,12 @@ export interface CheckboxItem {
   checked: boolean;
 }
 
-export type ContentItem = ParagraphContent | UnorderedListContent | CheckboxListContent;
+export type ContentItem =
+  | ParagraphContent
+  | UnorderedListContent
+  | CheckboxListContent;
 
 export interface Note {
   id: string;
-  content: ContentItem[];
+  content: Descendant[];
 }
