@@ -1,5 +1,6 @@
 import { useReducer, useEffect, useCallback } from 'react';
-import type { ContentItem, Note } from '../type';
+import type { Note } from '../type';
+import type { Descendant } from 'slate';
 
 const NotesActions = {
   LOAD_NOTES: 'LOAD_NOTES',
@@ -10,8 +11,11 @@ const NotesActions = {
 
 type NotesAction =
   | { type: typeof NotesActions.LOAD_NOTES; payload: Note[] }
-  | { type: typeof NotesActions.ADD_NOTE; payload: { content: ContentItem[] } }
-  | { type: typeof NotesActions.UPDATE_NOTE; payload: { id: string; content: ContentItem[] } }
+  | { type: typeof NotesActions.ADD_NOTE; payload: { content: Descendant[] } }
+  | {
+      type: typeof NotesActions.UPDATE_NOTE;
+      payload: { id: string; content: Descendant[] };
+    }
   | { type: typeof NotesActions.DELETE_NOTE; payload: { id: string } };
 
 interface NotesState {
@@ -50,7 +54,7 @@ function notesReducer(state: NotesState, action: NotesAction): NotesState {
     case NotesActions.UPDATE_NOTE:
       return {
         ...state,
-        notes: state.notes.map(note =>
+        notes: state.notes.map((note) =>
           note.id === action.payload.id
             ? { ...note, content: action.payload.content }
             : note
@@ -60,7 +64,7 @@ function notesReducer(state: NotesState, action: NotesAction): NotesState {
     case NotesActions.DELETE_NOTE:
       return {
         ...state,
-        notes: state.notes.filter(note => note.id !== action.payload.id),
+        notes: state.notes.filter((note) => note.id !== action.payload.id),
       };
 
     default:
@@ -72,7 +76,12 @@ const STORAGE_KEY = 'simple-keep-notes';
 const DEFAULT_NOTES: Note[] = [
   {
     id: '1',
-    content: [{ type: 'paragraph', text: 'Welcome to Simple Keeps! 👋\n\nThis is a simple note-taking app.' }]
+    content: [
+      {
+        type: 'paragraph',
+        text: 'Welcome to Simple Keeps! 👋\n\nThis is a simple note-taking app.',
+      },
+    ],
   },
 ];
 
@@ -107,11 +116,11 @@ export function useNotes() {
   }, [state.notes, state.isLoaded]);
 
   // Action creators
-  const addNote = useCallback((content: ContentItem[]) => {
+  const addNote = useCallback((content: Descendant[]) => {
     dispatch({ type: NotesActions.ADD_NOTE, payload: { content } });
   }, []);
 
-  const updateNote = useCallback((id: string, content: ContentItem[]) => {
+  const updateNote = useCallback((id: string, content: Descendant[]) => {
     dispatch({ type: NotesActions.UPDATE_NOTE, payload: { id, content } });
   }, []);
 
