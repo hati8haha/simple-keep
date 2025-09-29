@@ -1,5 +1,6 @@
 # Simple Keep
-*A modern note-taking application*
+
+_A modern note-taking application_
 
 A single-page application for creating and managing personal notes, built with modern web technologies.
 
@@ -23,6 +24,7 @@ A single-page application for creating and managing personal notes, built with m
 ## Setup
 
 ### Requirements
+
 - Node.js (v18+)
 - pnpm
 
