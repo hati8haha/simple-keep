@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { motion } from 'motion/react';
+import { motion, type HTMLMotionProps } from 'motion/react';
 import { X } from 'lucide-react';
 import type { Descendant } from 'slate';
 import {
@@ -44,7 +44,6 @@ export function NoteEditorDialog({
   const handleClose = useCallback(
     (isOpen: boolean) => {
       if (!isOpen) {
-        // Save changes if content has been modified
         if (hasUnsavedChanges) {
           const contentChanged =
             JSON.stringify(editedContent) !== JSON.stringify(note.content);
@@ -84,7 +83,7 @@ export function NoteEditorDialog({
           </Card>
 
           <DialogClose asChild>
-            <CloseButton />
+            <CloseButton onClick={onClose} />
           </DialogClose>
         </motion.div>
       </DialogContent>
@@ -92,7 +91,7 @@ export function NoteEditorDialog({
   );
 }
 
-function CloseButton() {
+function CloseButton(props: HTMLMotionProps<'button'>) {
   return (
     <motion.button
       initial={{ opacity: 0, scale: 0.5 }}
@@ -108,6 +107,7 @@ function CloseButton() {
       }}
       className="absolute -top-3 -right-3 rounded-full bg-primary text-primary-foreground p-1 shadow-lg hover:bg-primary/90"
       aria-label="Close note editor"
+      {...props}
     >
       <X className="h-4 w-4" />
       <span className="sr-only">Close</span>
