@@ -33,7 +33,7 @@ export const SlateEditor = ({ value, onChange }: SlateEditorProps) => {
         <Toolbar />
         <Editable
           renderElement={renderElement}
-          className="p-4 border rounded min-h-[200px]"
+          className="p-4 rounded min-h-[200px] max-h-[60vh] lg:max-h-[300px] overflow-y-auto focus:outline-none border-0"
         />
       </Slate>
     </div>
