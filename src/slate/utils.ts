@@ -52,7 +52,6 @@ const SlateUtils = {
     });
 
     if (match) {
-      console.log('match:', match);
       const [node] = match;
 
       return node.type;
