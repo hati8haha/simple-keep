@@ -1,8 +1,6 @@
-import type { BaseEditor } from 'slate';
-import type { ReactEditor } from 'slate-react';
-import type { CustomElement } from '../types';
+import type { CustomEditor, CustomElement } from '../types';
 
-const withImages = (editor: BaseEditor & ReactEditor) => {
+const withImages = (editor: CustomEditor) => {
   const { isVoid } = editor;
 
   editor.isVoid = (element) => {
