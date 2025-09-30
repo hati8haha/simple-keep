@@ -1,0 +1,9 @@
+dist
+node_modules
+.pnpm-store
+*.min.js
+*.min.css
+coverage
+build
+.next
+.vercel
