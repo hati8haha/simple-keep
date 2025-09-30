@@ -82,5 +82,6 @@ src/
 └───slate/
     ├───types.ts        # Slate.js type definitions
     ├───utils.ts        # Slate.js utility functions
+    ├───components/     # Components for Slate.js editor
     └───plugins/        # Slate.js plugins
 ```
