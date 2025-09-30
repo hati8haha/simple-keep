@@ -1,10 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { Editor, Transforms } from 'slate';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { SlateEditor } from './editor/SlateEditor';
 import type { Descendant } from 'slate';
+import useNoteEditor from '@/hooks/useNoteEditor';
 
 type NoteCreatorProps = {
   onAddNote: (content: Descendant[]) => void;
@@ -19,24 +21,33 @@ const initialValue: Descendant[] = [
 
 export function NoteCreator({ onAddNote }: NoteCreatorProps) {
   const [value, setValue] = useState<Descendant[]>(initialValue);
+  const editor = useNoteEditor();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
     onAddNote(value);
+
+    // Reset the editor
+    Transforms.delete(editor, {
+      at: {
+        anchor: Editor.start(editor, []),
+        focus: Editor.end(editor, []),
+      },
+    });
+    Transforms.insertNodes(editor, initialValue);
+    Transforms.select(editor, Editor.start(editor, []));
+    editor.history = { undos: [], redos: [] };
+
     setValue(initialValue);
   };
 
   return (
     <Card className="shadow-lg py-3">
       <CardContent className="p-2 sm:p-4">
-        <SlateEditor value={value} onChange={setValue} />
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* <RichContentEditor
-            initialContent={content}
-            onChange={setContent}
-            className="w-full min-h-[60px] border-none focus-visible:ring-0 resize-none p-2 text-base bg-transparent shadow-none"
-          /> */}
+          <SlateEditor editor={editor} value={value} onChange={setValue} />
+
           <div className="flex justify-end">
             <Button type="submit">Add Note</Button>
           </div>

@@ -13,6 +13,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { SlateEditor } from './editor/SlateEditor';
 import type { Note } from '../type';
+import useNoteEditor from '@/hooks/useNoteEditor';
 
 interface NoteEditorDialogProps {
   note: Note;
@@ -25,6 +26,7 @@ export function NoteEditorDialog({
   onSave,
   onClose,
 }: NoteEditorDialogProps) {
+  const editor = useNoteEditor();
   const [editedContent, setEditedContent] = useState<Descendant[]>(
     note.content
   );
@@ -76,6 +78,7 @@ export function NoteEditorDialog({
             </DialogDescription>
             <CardContent className="overflow-y-scroll">
               <SlateEditor
+                editor={editor}
                 value={editedContent}
                 onChange={handleContentChange}
               />

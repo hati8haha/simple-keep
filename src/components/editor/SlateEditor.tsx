@@ -1,27 +1,17 @@
-import { useMemo, useCallback } from 'react';
-import { createEditor, type Descendant } from 'slate';
-import {
-  Slate,
-  Editable,
-  withReact,
-  type RenderElementProps,
-} from 'slate-react';
-import { withHistory } from 'slate-history';
+import { useCallback } from 'react';
+import type { Descendant } from 'slate';
+import { Slate, Editable, type RenderElementProps } from 'slate-react';
 import { Element } from './Element';
 import { Toolbar } from './Toolbar';
-import withChecklists from '@/slate/plugins/withChecklists';
+import type { CustomEditor } from '@/slate/types';
 
 interface SlateEditorProps {
+  editor: CustomEditor;
   value: Descendant[];
   onChange: (value: Descendant[]) => void;
 }
 
-export const SlateEditor = ({ value, onChange }: SlateEditorProps) => {
-  const editor = useMemo(
-    () => withChecklists(withHistory(withReact(createEditor()))),
-    []
-  );
-
+export const SlateEditor = ({ editor, value, onChange }: SlateEditorProps) => {
   const renderElement = useCallback(
     (props: RenderElementProps) => <Element {...props} />,
     []
