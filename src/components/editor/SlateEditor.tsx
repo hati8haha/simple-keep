@@ -9,9 +9,15 @@ interface SlateEditorProps {
   editor: CustomEditor;
   value: Descendant[];
   onChange: (value: Descendant[]) => void;
+  editorKey?: number;
 }
 
-export const SlateEditor = ({ editor, value, onChange }: SlateEditorProps) => {
+export const SlateEditor = ({
+  editor,
+  value,
+  onChange,
+  editorKey,
+}: SlateEditorProps) => {
   const renderElement = useCallback(
     (props: RenderElementProps) => <Element {...props} />,
     []
@@ -19,7 +25,12 @@ export const SlateEditor = ({ editor, value, onChange }: SlateEditorProps) => {
 
   return (
     <div className="slate-editor-container">
-      <Slate editor={editor} initialValue={value} onChange={onChange}>
+      <Slate
+        editor={editor}
+        initialValue={value}
+        onChange={onChange}
+        key={editorKey}
+      >
         <Toolbar />
         <Editable
           renderElement={renderElement}

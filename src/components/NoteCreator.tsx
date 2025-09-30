@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Editor, Transforms } from 'slate';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { SlateEditor } from './editor/SlateEditor';
@@ -21,6 +20,7 @@ const initialValue: Descendant[] = [
 
 export function NoteCreator({ onAddNote }: NoteCreatorProps) {
   const [value, setValue] = useState<Descendant[]>(initialValue);
+  const [editorKey, setEditorKey] = useState(Date.now());
   const editor = useNoteEditor();
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -29,24 +29,25 @@ export function NoteCreator({ onAddNote }: NoteCreatorProps) {
     onAddNote(value);
 
     // Reset the editor
-    Transforms.delete(editor, {
-      at: {
-        anchor: Editor.start(editor, []),
-        focus: Editor.end(editor, []),
-      },
-    });
-    Transforms.insertNodes(editor, initialValue);
-    Transforms.select(editor, Editor.start(editor, []));
-    editor.history = { undos: [], redos: [] };
-
     setValue(initialValue);
+    editor.history = { undos: [], redos: [] };
+    editor.selection = {
+      anchor: { path: [0, 0], offset: 0 },
+      focus: { path: [0, 0], offset: 0 },
+    };
+    setEditorKey(Date.now());
   };
 
   return (
     <Card className="shadow-lg py-3">
       <CardContent className="p-2 sm:p-4">
         <form onSubmit={handleSubmit} className="space-y-4">
-          <SlateEditor editor={editor} value={value} onChange={setValue} />
+          <SlateEditor
+            editor={editor}
+            value={value}
+            onChange={setValue}
+            editorKey={editorKey}
+          />
 
           <div className="flex justify-end">
             <Button type="submit">Add Note</Button>
