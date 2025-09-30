@@ -13,7 +13,7 @@ type NoteCreatorProps = {
 const initialValue: Descendant[] = [
   {
     type: 'paragraph',
-    children: [{ text: '開始寫作...' }],
+    children: [{ text: 'Start writing...' }],
   },
 ];
 

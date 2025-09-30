@@ -79,7 +79,9 @@ const DEFAULT_NOTES: Note[] = [
     content: [
       {
         type: 'paragraph',
-        text: 'Welcome to Simple Keeps! 👋\n\nThis is a simple note-taking app.',
+        children: [
+          { text: 'This is your first note! Feel free to edit or delete it.' },
+        ],
       },
     ],
   },
