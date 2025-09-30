@@ -1,6 +1,7 @@
 import { useSlate } from 'slate-react';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
+import { Tooltip, TooltipTrigger, TooltipContent } from '../ui/tooltip';
 
 import { Type, List, CheckSquare, Image } from 'lucide-react';
 import type { CustomElementType } from '@/slate/types';
@@ -62,41 +63,54 @@ export const Toolbar = () => {
           const isSelected = activeType === option.type;
 
           return (
-            <Button
-              key={option.type}
-              type="button"
-              role="radio"
-              aria-checked={isSelected}
-              aria-label={option.ariaLabel}
-              variant={isSelected ? 'default' : 'ghost'}
-              size="sm"
-              onMouseDown={(e) => {
-                e.preventDefault();
-                SlateUtils.setBlockType(editor, option.type);
-              }}
-              className={cn(
-                'relative transition-all duration-200',
-                isSelected && 'shadow-sm'
-              )}
-            >
-              <Icon className="size-4" />
-              <span className="sr-only">{option.label}</span>
-            </Button>
+            <Tooltip key={option.type}>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  aria-label={option.ariaLabel}
+                  variant={isSelected ? 'default' : 'ghost'}
+                  size="sm"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    SlateUtils.setBlockType(editor, option.type);
+                  }}
+                  className={cn(
+                    'relative transition-all duration-200',
+                    isSelected && 'shadow-sm'
+                  )}
+                >
+                  <Icon className="size-4" />
+                  <span className="sr-only">{option.label}</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                {option.label}
+              </TooltipContent>
+            </Tooltip>
           );
         })}
       </div>
-      <Button asChild variant="outline" size="sm" className="p-2.5  h-full">
-        <label title="Upload Image">
-          <Image className="size-4" />
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleImageUpload}
-            className="hidden"
-          />
-          <span className="sr-only">Upload Image</span>
-        </label>
-      </Button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button asChild variant="outline" size="sm" className="p-2.5  h-full">
+            <label>
+              <Image className="size-4" />
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="hidden"
+              />
+              <span className="sr-only">Upload Image</span>
+            </label>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          Upload Image
+        </TooltipContent>
+      </Tooltip>
     </div>
   );
 };
