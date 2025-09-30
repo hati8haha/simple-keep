@@ -1,4 +1,3 @@
-// components/editor/Element.tsx
 import type { RenderElementProps } from 'slate-react';
 import { CheckListItemElement } from '@/slate/components/CheckListItemElement';
 
@@ -16,13 +15,21 @@ export const Element = ({
       );
     case 'list-item':
       return <li {...attributes}>{children}</li>;
+    case 'check-list':
+      return (
+        <ul {...attributes} className="list-none m-0 p-0">
+          {children}
+        </ul>
+      );
     case 'check-list-item':
       return (
-        <CheckListItemElement
-          attributes={attributes}
-          element={element}
-          children={children}
-        />
+        <li>
+          <CheckListItemElement
+            attributes={attributes}
+            element={element}
+            children={children}
+          />
+        </li>
       );
 
     case 'paragraph':

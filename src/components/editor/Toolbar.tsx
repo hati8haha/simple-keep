@@ -27,7 +27,7 @@ const CONTENT_TYPE_OPTIONS: readonly ContentTypeOption[] = [
     ariaLabel: 'Select unordered list content type',
   },
   {
-    type: 'check-list-item',
+    type: 'check-list',
     icon: CheckSquare,
     label: 'Checkbox List',
     ariaLabel: 'Select checkbox list content type',

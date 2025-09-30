@@ -12,6 +12,11 @@ export interface BulletedListElement {
   children: ListItemElement[];
 }
 
+export interface CheckListElement {
+  type: 'check-list';
+  children: CheckListItemElement[];
+}
+
 export interface ListItemElement {
   type: 'list-item';
   children: CustomText[];
@@ -26,6 +31,7 @@ export interface CheckListItemElement {
 export type CustomElement =
   | ParagraphElement
   | BulletedListElement
+  | CheckListElement
   | ListItemElement
   | CheckListItemElement;
 

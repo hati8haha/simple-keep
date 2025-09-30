@@ -12,7 +12,7 @@ const SlateUtils = {
     Transforms.unwrapNodes(editor, {
       match: (n) =>
         Element.isElement(n) &&
-        ['bulleted-list', 'numbered-list'].includes(n.type),
+        ['bulleted-list', 'check-list'].includes(n.type),
       split: true,
     });
 
@@ -26,16 +26,12 @@ const SlateUtils = {
         Transforms.wrapNodes(editor, { type: 'bulleted-list', children: [] });
         break;
 
-      case 'check-list-item':
+      case 'check-list':
         Transforms.setNodes(editor, {
           type: 'check-list-item',
           checked: false,
         });
-        break;
-
-      case 'list-item':
-        Transforms.setNodes(editor, { type: 'list-item' });
-        Transforms.wrapNodes(editor, { type: 'bulleted-list', children: [] });
+        Transforms.wrapNodes(editor, { type: 'check-list', children: [] });
         break;
 
       default:
