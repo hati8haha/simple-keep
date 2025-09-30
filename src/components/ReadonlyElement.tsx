@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Descendant } from 'slate';
+import { Checkbox } from './ui/checkbox';
 
 interface ReadonlyElementProps {
   element: Descendant;
@@ -33,18 +34,23 @@ const ReadonlyElement = ({ element, index = 0 }: ReadonlyElementProps) => {
     case 'list-item':
       return <li key={index}>{children}</li>;
 
+    case 'check-list':
+      return (
+        <ul key={index} className="list-none m-0 p-0">
+          {children}
+        </ul>
+      );
+
     case 'check-list-item':
       return (
-        <div key={index} className="flex items-start gap-2 my-1">
-          <input
-            type="checkbox"
-            checked={element.checked || false}
-            disabled
-            className="mt-1 cursor-default"
-            readOnly
-          />
-          <span className="flex-1">{children}</span>
-        </div>
+        <li key={index} className="flex items-center gap-2">
+          <Checkbox checked={element.checked} contentEditable={false} />
+          <span
+            className={`${element.checked ? 'line-through text-muted-foreground' : ''}`}
+          >
+            {children}
+          </span>
+        </li>
       );
 
     case 'paragraph':
