@@ -139,6 +139,48 @@ const SlateUtils = {
       alt,
       children: [{ text: '' }],
     };
+
+    if (editor.selection) {
+      const listItemEntry = Editor.above(editor, {
+        match: (n) =>
+          !Editor.isEditor(n) &&
+          Element.isElement(n) &&
+          (n.type === 'list-item' || n.type === 'check-list-item'),
+      });
+
+      if (listItemEntry) {
+        const [, listItemPath] = listItemEntry;
+        const parentListEntry = Editor.above(editor, {
+          at: listItemPath,
+          match: (n) =>
+            !Editor.isEditor(n) &&
+            Element.isElement(n) &&
+            (n.type === 'bulleted-list' || n.type === 'check-list'),
+        });
+
+        if (parentListEntry) {
+          const [, parentListPath] = parentListEntry;
+
+          // Split the list item's parent list.
+          Transforms.splitNodes(editor, { at: listItemPath });
+
+          const imagePath = [parentListPath[0] + 1];
+
+          Transforms.insertNodes(editor, image, { at: imagePath });
+          Transforms.insertNodes(
+            editor,
+            {
+              type: 'paragraph',
+              children: [{ text: '' }],
+            },
+            { at: [imagePath[0] + 1] }
+          );
+          return; // We are done here.
+        }
+      }
+    }
+
+    // Fallback for non-list insertion
     Transforms.insertNodes(editor, image);
     Transforms.insertNodes(editor, {
       type: 'paragraph',
