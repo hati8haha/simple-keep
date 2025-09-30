@@ -85,9 +85,7 @@ export const Toolbar = () => {
                   <span className="sr-only">{option.label}</span>
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>
-                {option.label}
-              </TooltipContent>
+              <TooltipContent>{option.label}</TooltipContent>
             </Tooltip>
           );
         })}
@@ -107,9 +105,7 @@ export const Toolbar = () => {
             </label>
           </Button>
         </TooltipTrigger>
-        <TooltipContent>
-          Upload Image
-        </TooltipContent>
+        <TooltipContent>Upload Image</TooltipContent>
       </Tooltip>
     </div>
   );
