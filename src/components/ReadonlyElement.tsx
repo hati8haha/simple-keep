@@ -52,6 +52,16 @@ const ReadonlyElement = ({ element, index = 0 }: ReadonlyElementProps) => {
           </span>
         </li>
       );
+    case 'image':
+      return (
+        <div contentEditable={false} key={index} className="my-2">
+          <img
+            src={element.url}
+            alt={element.alt || 'Image'}
+            className="max-w-full h-auto rounded"
+          />
+        </div>
+      );
 
     case 'paragraph':
     default:

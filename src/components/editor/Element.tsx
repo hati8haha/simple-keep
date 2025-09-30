@@ -31,6 +31,16 @@ export const Element = ({
           />
         </li>
       );
+    case 'image':
+      return (
+        <div {...attributes} contentEditable={false} className="my-2">
+          <img
+            src={element.url}
+            alt={element.alt || 'Image'}
+            className="max-w-full h-auto rounded"
+          />
+        </div>
+      );
 
     case 'paragraph':
     default:

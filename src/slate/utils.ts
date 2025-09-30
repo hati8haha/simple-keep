@@ -1,4 +1,5 @@
 import { Editor, Transforms, Element } from 'slate';
+import type { CustomEditor, CustomElement } from './types';
 
 const SlateUtils = {
   isBlockActive(editor: Editor, format: string) {
@@ -9,6 +10,28 @@ const SlateUtils = {
     return !!match;
   },
   setBlockType(editor: Editor, format: string) {
+    if (!editor.selection) return;
+
+    // Prevent converting void elements (images, etc.)
+    const voidNodeTypes = ['image']; // Add other void types as needed
+
+    // Get all non-void block nodes in the selection
+    const blocks = Array.from(
+      Editor.nodes(editor, {
+        match: (n) =>
+          Element.isElement(n) &&
+          Editor.isBlock(editor, n) &&
+          !voidNodeTypes.includes(n.type),
+      })
+    );
+
+    // If no valid blocks found, return early
+    if (blocks.length === 0) {
+      console.warn('No convertible blocks in selection');
+      return;
+    }
+
+    // Unwrap any list containers first
     Transforms.unwrapNodes(editor, {
       match: (n) =>
         Element.isElement(n) &&
@@ -16,26 +39,81 @@ const SlateUtils = {
       split: true,
     });
 
+    // Apply transformation based on format
     switch (format) {
       case 'paragraph':
-        Transforms.setNodes(editor, { type: 'paragraph' });
+        // Convert each block to paragraph
+        Transforms.setNodes(
+          editor,
+          { type: 'paragraph' },
+          {
+            match: (n) =>
+              Element.isElement(n) &&
+              Editor.isBlock(editor, n) &&
+              !voidNodeTypes.includes(n.type),
+          }
+        );
         break;
 
       case 'bulleted-list':
-        Transforms.setNodes(editor, { type: 'list-item' });
-        Transforms.wrapNodes(editor, { type: 'bulleted-list', children: [] });
+        // Convert each block to list-item
+        Transforms.setNodes(
+          editor,
+          { type: 'list-item' },
+          {
+            match: (n) =>
+              Element.isElement(n) &&
+              Editor.isBlock(editor, n) &&
+              !voidNodeTypes.includes(n.type),
+          }
+        );
+        // Wrap in bulleted-list container
+        Transforms.wrapNodes(
+          editor,
+          { type: 'bulleted-list', children: [] },
+          {
+            match: (n) => Element.isElement(n) && n.type === 'list-item',
+          }
+        );
         break;
 
       case 'check-list':
-        Transforms.setNodes(editor, {
-          type: 'check-list-item',
-          checked: false,
-        });
-        Transforms.wrapNodes(editor, { type: 'check-list', children: [] });
+        // Convert each block to check-list-item
+        Transforms.setNodes(
+          editor,
+          {
+            type: 'check-list-item',
+            checked: false,
+          },
+          {
+            match: (n) =>
+              Element.isElement(n) &&
+              Editor.isBlock(editor, n) &&
+              !voidNodeTypes.includes(n.type),
+          }
+        );
+        // Wrap in check-list container
+        Transforms.wrapNodes(
+          editor,
+          { type: 'check-list', children: [] },
+          {
+            match: (n) => Element.isElement(n) && n.type === 'check-list-item',
+          }
+        );
         break;
 
       default:
-        Transforms.setNodes(editor, { type: 'paragraph' });
+        // Default to paragraph
+        Transforms.setNodes(
+          editor,
+          { type: 'paragraph' },
+          {
+            match: (n) =>
+              Element.isElement(n) &&
+              Editor.isBlock(editor, n) &&
+              !voidNodeTypes.includes(n.type),
+          }
+        );
         break;
     }
   },
@@ -53,6 +131,19 @@ const SlateUtils = {
     }
 
     return null;
+  },
+  insertImage(editor: CustomEditor, url: string, alt?: string) {
+    const image: CustomElement = {
+      type: 'image',
+      url,
+      alt,
+      children: [{ text: '' }],
+    };
+    Transforms.insertNodes(editor, image);
+    Transforms.insertNodes(editor, {
+      type: 'paragraph',
+      children: [{ text: '' }],
+    });
   },
 };
 

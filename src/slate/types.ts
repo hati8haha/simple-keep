@@ -22,6 +22,13 @@ export interface ListItemElement {
   children: CustomText[];
 }
 
+export interface ImageElement {
+  type: 'image';
+  url: string;
+  alt?: string;
+  children: CustomText[];
+}
+
 export interface CheckListItemElement {
   type: 'check-list-item';
   checked: boolean;
@@ -33,7 +40,8 @@ export type CustomElement =
   | BulletedListElement
   | CheckListElement
   | ListItemElement
-  | CheckListItemElement;
+  | CheckListItemElement
+  | ImageElement;
 
 export type CustomElementType = CustomElement['type'];
 
